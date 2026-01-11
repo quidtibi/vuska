@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vuska - Rete Meteorologica</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Custom CSS - Organized into modules -->
+    <link rel="stylesheet" href="/static/css/01-base.css">
+    <link rel="stylesheet" href="/static/css/02-layout.css">
+    <link rel="stylesheet" href="/static/css/03-components.css">
+    <link rel="stylesheet" href="/static/css/04-features.css">
+    <link rel="stylesheet" href="/static/css/05-utilities.css">
+</head>
+<body>
+    <div id="header-root"></div>
+    <div id="subnav-root"></div>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <!-- Sidebar con lista stazioni -->
+        <aside id="sidebar-root"></aside>
+
+        <!-- Map container -->
+        <main class="map-container">
+            <!-- Parameter selector (rendered by component) -->
+            <div id="parameter-selector-root"></div>
+
+            <!-- Mappa Leaflet -->
+            <div id="map"></div>
+
+            <!-- Map Legend -->
+            <div class="map-legend">
+                <div class="legend-title" id="legend-title">Temperatura (°C)</div>
+                <div class="legend-gradient" id="legend-gradient"></div>
+                <div class="legend-labels">
+                    <span id="legend-min">-15</span>
+                    <span id="legend-max">40</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="bottom-bar-root"></div>
+
+    <!-- Scripts -->
+    <!-- Leaflet for maps -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Application - ES6 Module -->
+    <script type="module">
+        // Load auth module for global access
+        import * as auth from '/static/js/auth.js';
+        window.auth = auth;
+
+        import { renderCommonBars } from '/static/js/components/layout.js';
+        import { initializeMapPage } from '/static/js/pages/index.js';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Render common UI bars with map page as active
+            await renderCommonBars({
+                activeSubpage: 'map',
+                sidebar: { withSelectionControls: false }
+            });
+
+            // Wire sidebar refresh button
+            const refreshBtn = document.getElementById('refresh-btn');
+            if (refreshBtn) refreshBtn.addEventListener('click', () => window.vuska.refreshData());
+
+            // Initialize map page
+            initializeMapPage();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+/**
+ * 02-layout.css
+ * Grid, Containers, Main Structure, Header, Sidebar, Map Container
+ */
+
+/* ===== Main Header ===== */
+.main-header {
+    background: var(--header-bg);
+    color: white;
+    padding: 1rem 1.5rem;
+    box-shadow: var(--shadow-md);
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    flex: 0 0 auto;
+}
+
+/* Bottom bar / Footer */
+.bottom-bar {
+    flex: 0 0 auto;
+}
+
+.header-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-content h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.header-nav {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.header-nav a {
+    color: white;
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-md);
+    transition: background var(--transition-fast);
+}
+
+.header-nav a:hover {
+    background: rgba(255,255,255,0.1);
+    text-decoration: none;
+}
+
+/* ===== Auth Section ===== */
+#auth-section {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+#auth-section input {
+    padding: 0.5rem;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+}
+
+#auth-section input::placeholder {
+    color: rgba(255,255,255,0.6);
+}
+
+.user-name {
+    color: white;
+    font-size: 0.9rem;
+    margin-right: 0.5rem;
+}
+
+/* ===== Main Layout ===== */
+.main-wrapper {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    min-height: 0;
+}
+
+/* ===== Sidebar ===== */
+.stations-sidebar {
+    width: 250px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.sidebar-header {
+    padding: 1rem;
+    background: white;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.sidebar-header h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+#refresh-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+    color: var(--primary-color);
+    transition: opacity var(--transition-fast);
+}
+
+#refresh-btn:hover {
+    opacity: 0.7;
+}
+
+.stations-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.5rem 0;
+}
+
+.loading-stations {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--text-light);
+}
+
+/* ===== Map Container ===== */
+.map-container {
+    flex: 1;
+    position: relative;
+    background: #e0e0e0;
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+}
+
+/* ===== View Toggle Container (Multi-station) ===== */
+.view-toggle-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: var(--gray-100);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.chart-view-toggle {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+.view-toggle {
+    display: flex;
+    gap: 10px;
+}
+
+/* ===== Chart Container (Multi-station) ===== */
+#chart-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    background: white;
+    position: relative;
+}
+
+#multi-station-chart {
+    flex: 1;
+    padding: 20px;
+    overflow: auto;
+}
+
+#chart-legend-panel {
+    width: 200px;
+    padding: 20px;
+    background: var(--gray-100);
+    border-left: 1px solid var(--border-color);
+    overflow-y: auto;
+}
+
+#chart-legend-panel h3 {
+    margin-top: 0;
+    font-size: 16px;
+    margin-bottom: 15px;
+}

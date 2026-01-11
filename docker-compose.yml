@@ -1,0 +1,26 @@
+version: '3.3'
+
+services:
+  vuska:
+    build: .
+    container_name: vuska-app
+    ports:
+      - "8000:8000"
+    volumes:
+      # Monta i file sorgenti per development (live reload)
+      - ./src:/app/src:ro
+      - ./static:/app/static:ro
+      - ./scripts:/app/scripts:ro
+      # Monta la cartella data (persistenza database)
+      - ./data:/app/data
+    env_file:
+      - .env
+    environment:
+      # Override variabili se necessario
+      - PYTHONPATH=/app/src
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/apiV1/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

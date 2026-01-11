@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dettaglio Stazione - Vuska</title>
+
+    <!-- Custom CSS - Organized into modules -->
+    <link rel="stylesheet" href="/static/css/01-base.css">
+    <link rel="stylesheet" href="/static/css/02-layout.css">
+    <link rel="stylesheet" href="/static/css/03-components.css">
+    <link rel="stylesheet" href="/static/css/04-features.css">
+    <link rel="stylesheet" href="/static/css/05-utilities.css">
+
+    <!-- Station page specific styles -->
+    <style>
+        /* Override map-container background for station page */
+        .map-container {
+            background: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .station-content {
+            padding: 2rem;
+            overflow-y: auto;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .chart-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .chart-period-label {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .period-toggle {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        #d3-chart-container {
+            background: var(--sidebar-bg);
+            border-radius: 6px;
+            padding: 1.5rem;
+            min-height: 350px;
+            width: 100%;
+            height: auto !important;
+        }
+
+        /* Fix chart view container layout */
+        #chart-view-container {
+            width: 100%;
+        }
+
+        .charts-section {
+            width: 100%;
+        }
+
+        .charts-header {
+            width: 100%;
+        }
+
+        /* Station Tabs */
+        .station-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0;
+        }
+
+        .station-tab {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-light);
+            transition: all 0.2s;
+            margin-bottom: -2px;
+        }
+
+        .station-tab:hover {
+            color: var(--text-dark);
+            background: rgba(0,0,0,0.03);
+        }
+
+        .station-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Changelog */
+        .changelog-section h3 {
+            margin-bottom: 1rem;
+        }
+
+        .changelog-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .changelog-item {
+            padding: 1rem;
+            background: var(--sidebar-bg);
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .changelog-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .changelog-date {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .changelog-author {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .changelog-message {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            .station-content {
+                padding: 1rem;
+            }
+
+            .chart-title-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .period-toggle {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .view-toggle-buttons {
+                display: flex;
+                gap: 0.5rem;
+                width: 100%;
+                margin-top: 0.5rem;
+            }
+
+            .view-toggle-btn {
+                flex: 1;
+                min-width: 0;
+                padding: 0.6rem 0.5rem;
+                font-size: 0.8rem;
+            }
+
+            .chart-tabs {
+                flex-wrap: wrap;
+            }
+
+            .chart-tab {
+                flex: 1 1 auto;
+                min-width: fit-content;
+                padding: 0.6rem 0.8rem;
+                font-size: 0.85rem;
+            }
+
+            .station-tabs {
+                flex-wrap: wrap;
+                gap: 0.25rem;
+            }
+
+            .station-tab {
+                flex: 1 1 auto;
+                min-width: fit-content;
+                padding: 0.6rem 0.8rem;
+                font-size: 0.85rem;
+            }
+
+            #d3-chart-container {
+                padding: 1rem;
+                overflow-x: auto;
+            }
+
+            /* Ensure chart SVG doesn't overflow */
+            #d3-chart-container svg {
+                max-width: 100%;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="header-root"></div>
+    <div id="subnav-root"></div>
+
+    <!-- Main Layout -->
+    <div class="main-wrapper">
+        <aside id="sidebar-root"></aside>
+
+        <main class="map-container">
+            <div class="station-content">
+                <!-- Metadata stazione -->
+                <div class="station-metadata" id="station-metadata"></div>
+
+                <!-- Tab Navigation -->
+                <div class="station-tabs">
+                    <button class="station-tab active" data-tab="current">Dati Attuali</button>
+                    <button class="station-tab" data-tab="historical">Andamento Storico</button>
+                    <button class="station-tab" data-tab="changelog">Registro Modifiche</button>
+                </div>
+
+                <!-- Tab Content -->
+                <div id="tab-current" class="tab-content active">
+                    <!-- Valori attuali -->
+                    <div class="current-values">
+                        <h3>Valori Attuali</h3>
+                        <div id="current-values-grid" class="values-grid"></div>
+                    </div>
+                </div>
+
+                <div id="tab-historical" class="tab-content">
+                    <!-- Grafici D3 -->
+                <div class="charts-section">
+                    <div class="charts-header">
+                        <div class="chart-title-row">
+                            <div id="chart-period-label" class="chart-period-label">Andamento ultime 3 ore</div>
+                            <div class="period-toggle">
+                                <button class="period-btn" data-period="1">1h</button>
+                                <button class="period-btn active" data-period="3">3h</button>
+                                <button class="period-btn" data-period="6">6h</button>
+                                <button class="period-btn" data-period="12">12h</button>
+                                <button class="period-btn" data-period="24">24h</button>
+                                <button class="period-btn" data-period="48">48h</button>
+                                <button class="period-btn" data-period="72">72h</button>
+                            </div>
+                        </div>
+                        <div class="view-toggle-buttons">
+                            <button id="chart-view-btn" class="view-toggle-btn active">📊 Grafico</button>
+                            <button id="table-view-btn" class="view-toggle-btn">📋 Tabella</button>
+                        </div>
+                    </div>
+
+                    <!-- Chart View -->
+                    <div id="chart-view-container">
+                        <div class="chart-tabs">
+                            <button class="chart-tab active" data-chart-type="temperatura">Temperatura</button>
+                            <button class="chart-tab" data-chart-type="umidita">Umidità</button>
+                            <button class="chart-tab" data-chart-type="pressione">Pressione</button>
+                        </div>
+                        <div id="d3-chart-container"></div>
+                    </div>
+
+                    <!-- Table View -->
+                    <div id="table-view-container" style="display: none;">
+                        <div class="table-wrapper">
+                            <table class="measurements-table">
+                                <thead>
+                                    <tr>
+                                        <th>Data/Ora</th>
+                                        <th>Temperatura</th>
+                                        <th>Umidità</th>
+                                        <th>Vento</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="measurements-table-body">
+                                    <tr><td colspan="4" class="no-data">Nessun dato disponibile</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                </div>
+
+                <div id="tab-changelog" class="tab-content">
+                    <div class="changelog-section">
+                        <h3>Registro Modifiche</h3>
+                        <div id="changelog-list" class="changelog-list">
+                            <p class="no-data">Nessuna modifica registrata</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Azioni editor (se autenticato e ha permessi) -->
+                <div id="editor-actions" style="display: none;">
+                    <h3>Azioni</h3>
+                    <button class="btn-primary" onclick="showAddMeasurementForm()">
+                        Aggiungi Misurazione
+                    </button>
+                    <button class="btn-secondary" onclick="window.open('/measurements.html', '_blank')">
+                        Gestisci Misurazioni
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="bottom-bar-root"></div>
+
+    <!-- Scripts -->
+    <!-- D3.js for charts -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <!-- Application - ES6 Module -->
+    <script type="module">
+        // Load auth module for global access
+        import * as auth from '/static/js/auth.js';
+        window.auth = auth;
+
+        import { renderCommonBars } from '/static/js/components/layout.js';
+        import { init } from '/static/js/pages/station.js';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Render common UI bars with station page as active
+            await renderCommonBars({
+                activeSubpage: 'station',
+                sidebar: { withSelectionControls: false }
+            });
+
+            // Wire sidebar refresh button
+            const refreshBtn = document.getElementById('refresh-btn');
+            if (refreshBtn) refreshBtn.addEventListener('click', () => window.stationPage.refreshData());
+
+            // Setup tab navigation
+            const tabButtons = document.querySelectorAll('.station-tab');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabName = button.dataset.tab;
+
+                    // Update active tab button
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    // Update active tab content
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(`tab-${tabName}`).classList.add('active');
+                });
+            });
+
+            // Initialize station page
+            init();
+        });
+    </script>
+</body>
+</html>

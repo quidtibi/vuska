@@ -1,0 +1,2 @@
+# Questa cartella contiene i database dell'applicazione
+# I file .db sono ignorati da git (vedi .gitignore)

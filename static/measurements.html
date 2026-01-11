@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestione Misurazioni - Vuska</title>
+
+    <!-- Custom CSS - Organized into modules -->
+    <link rel="stylesheet" href="/static/css/01-base.css">
+    <link rel="stylesheet" href="/static/css/02-layout.css">
+    <link rel="stylesheet" href="/static/css/03-components.css">
+    <link rel="stylesheet" href="/static/css/04-features.css">
+    <link rel="stylesheet" href="/static/css/05-utilities.css">
+
+    <!-- Measurements page specific styles -->
+    <style>
+        /* Hide sidebar in measurements page */
+        #sidebar-root {
+            display: none;
+        }
+
+        /* Override map-container background for measurements page */
+        .map-container {
+            background: white;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Tab styles */
+        .measurement-tab:hover {
+            color: var(--text-dark);
+            background: rgba(0,0,0,0.03);
+        }
+
+        .measurement-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color) !important;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 0.6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .filter-group button {
+            padding: 0.6rem 1.2rem;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .actions button {
+            padding: 0.6rem 1.2rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .actions button:hover {
+            background: #23527a;
+        }
+
+        .actions button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .actions .btn-danger {
+            background: #dc3545;
+        }
+
+        .actions .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .actions .btn-secondary {
+            background: #6c757d;
+        }
+
+        .actions .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        #uploadForm {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: var(--sidebar-bg);
+            border-radius: 6px;
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 6px;
+            padding: 2rem;
+            text-align: center;
+            background: white;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .table-wrapper {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+        }
+
+        #measurementsTable {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        #measurementsTable thead {
+            background: var(--sidebar-bg);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        #measurementsTable th {
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-dark);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        #measurementsTable td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-dark);
+        }
+
+        #measurementsTable tbody tr:hover {
+            background: var(--sidebar-bg);
+        }
+
+        .loading {
+            text-align: center;
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .pagination button {
+            padding: 0.6rem 1.2rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .pagination button:hover {
+            background: #23527a;
+        }
+
+        .pagination button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        #pageInfo {
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+    </style>
+</head>
+<body>
+    <div id="header-root"></div>
+    <div id="subnav-root"></div>
+
+    <div class="main-wrapper">
+        <aside id="sidebar-root"></aside>
+        <main class="map-container">
+            <div class="container">
+                <div id="message"></div>
+
+                <!-- Tab Navigation -->
+                <div class="measurement-tabs" style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border-color);">
+                    <button class="measurement-tab active" data-tab="realtime" style="padding: 0.75rem 1.5rem; background: none; border: none; border-bottom: 3px solid transparent; cursor: pointer; font-size: 0.95rem; font-weight: 500; color: var(--text-light); transition: all 0.2s; margin-bottom: -2px;">
+                        Dati Real-time
+                    </button>
+                    <button class="measurement-tab" data-tab="consolidated" style="padding: 0.75rem 1.5rem; background: none; border: none; border-bottom: 3px solid transparent; cursor: pointer; font-size: 0.95rem; font-weight: 500; color: var(--text-light); transition: all 0.2s; margin-bottom: -2px;">
+                        Dati Consolidati
+                    </button>
+                </div>
+
+                <!-- Tab Content: Real-time -->
+                <div id="tab-realtime" class="tab-content active" style="display: block;">
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label for="stationSelect">Stazione</label>
+                            <select id="stationSelect">
+                                <option value="">Caricamento...</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="measureTypeSelect">Tipo Misurazione</label>
+                            <select id="measureTypeSelect">
+                                <option value="">Tutti</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="startDateRealtime">Data inizio</label>
+                            <input type="datetime-local" id="startDateRealtime">
+                        </div>
+                        <div class="filter-group">
+                            <label for="endDateRealtime">Data fine</label>
+                            <input type="datetime-local" id="endDateRealtime">
+                        </div>
+                        <div class="filter-group" style="display: flex; align-items: flex-end;">
+                            <button onclick="window.measurementsPage.loadMeasurements()">Carica</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Content: Consolidated -->
+                <div id="tab-consolidated" class="tab-content" style="display: none;">
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label for="stationSelectConsolidated">Stazione</label>
+                            <select id="stationSelectConsolidated">
+                                <option value="">Caricamento...</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="intervalTypeSelect">Intervallo</label>
+                            <select id="intervalTypeSelect">
+                                <option value="0">15 minuti</option>
+                                <option value="1">1 ora</option>
+                                <option value="2">12 ore</option>
+                                <option value="3" selected>1 giorno</option>
+                                <option value="4">1 settimana</option>
+                                <option value="5">1 mese</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="measureTypeSelectConsolidated">Tipo Misurazione</label>
+                            <select id="measureTypeSelectConsolidated">
+                                <option value="">Tutti</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="startDate">Data inizio</label>
+                            <input type="datetime-local" id="startDate">
+                        </div>
+                        <div class="filter-group">
+                            <label for="endDate">Data fine</label>
+                            <input type="datetime-local" id="endDate">
+                        </div>
+                        <div class="filter-group" style="display: flex; align-items: flex-end;">
+                            <button onclick="window.measurementsPage.loadMeasurements()">Carica</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="actions" id="edit-actions">
+                    <button onclick="window.measurementsPage.selectAll()">Seleziona tutto</button>
+                    <button onclick="window.measurementsPage.deselectAll()">Deseleziona tutto</button>
+                    <button class="btn-danger" id="deleteBtn" onclick="window.measurementsPage.deleteSelected()" disabled>Elimina selezionati</button>
+                    <button class="btn-secondary" onclick="window.measurementsPage.showUploadForm()">Carica file</button>
+                </div>
+
+                <!-- Upload form (hidden by default) -->
+                <div id="uploadForm" style="display: none;">
+                    <div class="upload-zone" id="dropZone">
+                        <input type="file" id="fileInput" class="file-input" accept=".txt,.csv,.log" onchange="window.measurementsPage.handleFileSelect(event)">
+                        <p>Trascina un file qui o <button class="btn-secondary" type="button" onclick="document.getElementById('fileInput').click()">Scegli file</button></p>
+                        <p style="color: #666; font-size: 12px; margin-top: 8px;">Formati supportati: wddailylog (.txt)</p>
+                    </div>
+                    <div style="margin-top: 12px; display: flex; gap: 12px;">
+                        <label>Tipo parser:</label>
+                        <select id="parserType">
+                            <option value="wddailylog">wddailylog</option>
+                            <option value="wview">wview (client.txt)</option>
+                            <option value="weatherdisplay">weatherdisplay (clientraw.txt)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="table-wrapper">
+                    <table id="measurementsTable">
+                        <thead id="tableHead">
+                            <tr>
+                                <th><input type="checkbox" id="selectAllCheckbox" onchange="window.measurementsPage.toggleSelectAll()"></th>
+                                <th>Timestamp</th>
+                                <!-- Le colonne measure_type verranno aggiunte dinamicamente -->
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr>
+                                <td colspan="2" class="loading">Caricamento...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <button onclick="window.measurementsPage.previousPage()" id="prevBtn" disabled>← Precedente</button>
+                    <span id="pageInfo">Pagina 1</span>
+                    <button onclick="window.measurementsPage.nextPage()" id="nextBtn">Successiva →</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="bottom-bar-root"></div>
+
+    <!-- Load measurements module -->
+    <script type="module">
+        import * as auth from '/static/js/auth.js';
+        window.auth = auth;
+
+        import { renderCommonBars } from '/static/js/components/layout.js';
+        import * as measurementsPage from '/static/js/pages/measurements.js';
+        window.measurementsPage = measurementsPage;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await renderCommonBars({
+                activeSubpage: 'data',
+                sidebar: { withSelectionControls: false }
+            });
+            // measurements.js uses init() exported? it exposes on window currently not
+            if (measurementsPage && typeof measurementsPage.init === 'function') {
+                measurementsPage.init();
+            }
+        });
+    </script>
+</body>
+</html>

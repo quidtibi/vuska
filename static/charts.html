@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grafici Multi-Stazione - Vuska</title>
+
+    <!-- Custom CSS - Organized into modules -->
+    <link rel="stylesheet" href="/static/css/01-base.css">
+    <link rel="stylesheet" href="/static/css/02-layout.css">
+    <link rel="stylesheet" href="/static/css/03-components.css">
+    <link rel="stylesheet" href="/static/css/04-features.css">
+    <link rel="stylesheet" href="/static/css/05-utilities.css">
+
+    <!-- Charts page specific styles -->
+    <style>
+        /* Override map-container background for charts page */
+        .map-container {
+            background: white;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        /* Chart container takes full space */
+        #chart-container {
+            display: block !important;
+            width: 100%;
+            height: 100vh;
+        }
+
+        #multi-station-chart {
+            position: relative !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Floating controls overlay */
+        #chart-controls-overlay {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 1000;
+        }
+
+        /* Toggle button (hamburger menu) */
+        .toggle-btn {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-size: 18px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+        }
+
+        .toggle-btn:hover {
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Controls panel */
+        #controls-panel {
+            position: absolute;
+            top: 0;
+            left: 60px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            min-width: 250px;
+            transition: all 0.3s;
+        }
+
+        #controls-panel.collapsed {
+            display: none;
+        }
+
+        /* Control group */
+        .control-group {
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Control button */
+        .control-btn {
+            width: 100%;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover {
+            background: var(--gray-50);
+            border-color: var(--primary-color);
+        }
+
+        .control-btn .label {
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            margin-right: auto;
+        }
+
+        .control-btn .value {
+            font-weight: 500;
+            color: var(--text-dark);
+            margin: 0 8px;
+        }
+
+        .control-btn .arrow {
+            font-size: 10px;
+            color: var(--text-muted);
+            transition: transform 0.2s;
+        }
+
+        .control-btn.open .arrow {
+            transform: rotate(180deg);
+        }
+
+        /* Dropdown menu */
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 5px;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            z-index: 10;
+        }
+
+        .dropdown-menu.open {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 10px 12px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: var(--gray-50);
+        }
+
+        .dropdown-item.active {
+            background: var(--primary-light);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        /* Legend dropdown specific */
+        .legend-dropdown {
+            min-width: 200px;
+        }
+
+        #legend-content {
+            padding: 5px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            padding: 6px 8px;
+            font-size: 13px;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        .legend-label {
+            flex: 1;
+        }
+
+        /* Station links in chart view */
+        .station-link {
+            color: var(--text-dark);
+            text-decoration: none;
+        }
+
+        .station-link:hover {
+            color: var(--primary-color);
+            text-decoration: underline;
+        }
+
+        .station-item-checkbox label {
+            cursor: default;
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            .map-container {
+                padding: 0;
+            }
+
+            #chart-controls-overlay {
+                top: 10px;
+                left: 10px;
+            }
+
+            #controls-panel {
+                min-width: 220px;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="header-root"></div>
+    <div id="subnav-root"></div>
+
+    <!-- Main Layout -->
+    <div class="main-wrapper">
+        <aside id="sidebar-root"></aside>
+
+        <main class="map-container">
+            <!-- Multi-station Chart -->
+            <div id="chart-container">
+                <div id="multi-station-chart">
+                    <!-- Floating Chart Controls -->
+                    <div id="chart-controls-overlay">
+                        <button id="controls-toggle" class="toggle-btn">☰</button>
+
+                        <div id="controls-panel" class="collapsed">
+                            <!-- Parameter Dropdown -->
+                            <div class="control-group">
+                                <button class="control-btn" id="param-btn">
+                                    <span class="label">Parametro</span>
+                                    <span class="value" id="param-value">🌡️ Temperatura [°C]</span>
+                                    <span class="arrow">▼</span>
+                                </button>
+                                <div class="dropdown-menu" id="param-dropdown">
+                                    <div class="dropdown-item" data-param="temperatura">🌡️ Temperatura [°C]</div>
+                                    <div class="dropdown-item" data-param="umidita">💧 Umidità [%]</div>
+                                    <div class="dropdown-item" data-param="pressione">📊 Pressione [hPa]</div>
+                                    <div class="dropdown-item" data-param="pioggia">🌧️ Pioggia [mm]</div>
+                                    <div class="dropdown-item" data-param="vento">💨 Vento [km/h]</div>
+                                </div>
+                            </div>
+
+                            <!-- Period Dropdown -->
+                            <div class="control-group">
+                                <button class="control-btn" id="period-btn">
+                                    <span class="label">Periodo</span>
+                                    <span class="value" id="period-value">⏱️ 24h</span>
+                                    <span class="arrow">▼</span>
+                                </button>
+                                <div class="dropdown-menu" id="period-dropdown">
+                                    <div class="dropdown-item" data-period="1">⏱️ 1 ora</div>
+                                    <div class="dropdown-item" data-period="3">⏱️ 3 ore</div>
+                                    <div class="dropdown-item" data-period="6">⏱️ 6 ore</div>
+                                    <div class="dropdown-item" data-period="12">⏱️ 12 ore</div>
+                                    <div class="dropdown-item active" data-period="24">⏱️ 24 ore</div>
+                                    <div class="dropdown-item" data-period="48">⏱️ 48 ore</div>
+                                    <div class="dropdown-item" data-period="72">⏱️ 72 ore</div>
+                                </div>
+                            </div>
+
+                            <!-- Legend Dropdown -->
+                            <div class="control-group">
+                                <button class="control-btn" id="legend-btn">
+                                    <span class="label">Legenda</span>
+                                    <span class="value">🗺️ Stazioni</span>
+                                    <span class="arrow">▼</span>
+                                </button>
+                                <div class="dropdown-menu legend-dropdown" id="legend-dropdown">
+                                    <div id="legend-content"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="bottom-bar-root"></div>
+
+    <!-- Scripts -->
+    <!-- D3.js for charts -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <!-- Application - ES6 Module -->
+    <script type="module">
+        // Load auth module for global access
+        import * as auth from '/static/js/auth.js';
+        window.auth = auth;
+
+        import { renderCommonBars } from '/static/js/components/layout.js';
+        import { initializeChartsPage } from '/static/js/pages/charts.js';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Render common UI bars with charts page as active
+            await renderCommonBars({
+                activeSubpage: 'charts',
+                sidebar: { withSelectionControls: true }
+            });
+
+            // Wire sidebar buttons to handlers (will be exposed by charts.js)
+            const refreshBtn = document.getElementById('refresh-btn');
+            if (refreshBtn) refreshBtn.addEventListener('click', () => window.chartsPage.refreshData());
+
+            const selectAllBtn = document.querySelector('#station-selection-controls .select-all-btn');
+            if (selectAllBtn) selectAllBtn.addEventListener('click', () => window.chartsPage.selectAllStations());
+
+            const deselectAllBtn = document.querySelector('#station-selection-controls .deselect-all-btn');
+            if (deselectAllBtn) deselectAllBtn.addEventListener('click', () => window.chartsPage.deselectAllStations());
+
+            // Initialize charts page
+            initializeChartsPage();
+        });
+    </script>
+</body>
+</html>
