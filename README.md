@@ -16,6 +16,9 @@ Queste le caratteristiche principali:
 - **Architettura database multi-livello** con SQLite: database separati per metadati, misurazioni grezze e dati consolidati annuali
 - **Sistema di autenticazione e autorizzazione** con ruoli (ROOT e EDITOR) e gestione permessi granulari
 - **Import manuale dati** con supporto per parser personalizzabili (WeatherDisplay, Davis WeatherLink, ecc.)
+- **Validazione dati** tramite schema Pydantic con range min/max per ogni tipo di misura
+- **Ottimizzazione performance** con indici database, query raw SQL e paginazione intelligente
+- **Configurazione flessibile** tramite file .env per personalizzazione completa
 
 ### Frontend e Visualizzazione
 - **Interfaccia web moderna** con mappa interattiva Leaflet per visualizzare le stazioni
@@ -30,15 +33,13 @@ Queste le caratteristiche principali:
 - **Configurazione misure** con validazione min/max e tipi di aggregazione personalizzabili
 - **Monitoraggio auto-fetch** con statistiche di successo/errori e stato scheduler
 
-### Caratteristiche Tecniche
-- **Validazione dati** tramite schema Pydantic con range min/max per ogni tipo di misura
-- **Ottimizzazione performance** con indici database, query raw SQL e paginazione intelligente
-- **Deployment Docker** con Docker Compose per setup rapido e portabile
-- **Configurazione flessibile** tramite file .env per personalizzazione completa
-
 ## Limitazioni note
 
 - **Frontend in JavaScript Vanilla**: L'attuale frontend è implementato in JavaScript vanilla con moduli ES6. Sebbene funzionale, una migrazione a un framework moderno (React, Vue, Svelte) migliorerebbe la manutenibilità e l'estendibilità del codice.
+
+## Sul nome
+
+Il nome "Vuska" prende spunto dal dialetto garganico e significa "pioggia".
 
 ## Docker Setup
 
